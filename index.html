@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalLabel — CV Annotation Tool</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple-50: #EEEDFE;
+      --purple-100: #CECBF6;
+      --purple-200: #AFA9EC;
+      --purple-400: #7F77DD;
+      --purple-600: #534AB7;
+      --purple-800: #3C3489;
+      --purple-900: #26215C;
+      --gray-50: #F1EFE8;
+      --gray-100: #D3D1C7;
+      --gray-200: #B4B2A9;
+      --gray-400: #888780;
+      --gray-600: #5F5E5A;
+      --gray-800: #444441;
+      --gray-900: #2C2C2A;
+      --teal-50: #E1F5EE;
+      --teal-400: #1D9E75;
+      --teal-600: #0F6E56;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--gray-900);
+      background: #fff;
+    }
+
+    a { color: var(--purple-600); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 2rem;
+      border-bottom: 0.5px solid var(--gray-100);
+    }
+
+    .nav-logo {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--gray-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-logo-mark {
+      width: 28px;
+      height: 28px;
+      background: var(--purple-600);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-logo-mark svg { display: block; }
+
+    .nav-cta {
+      background: var(--purple-600);
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .nav-cta:hover { background: var(--purple-800); text-decoration: none; }
+
+    /* HERO */
+    .hero {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--purple-50);
+      color: var(--purple-800);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+      border: 0.5px solid var(--purple-100);
+    }
+
+    .hero h1 {
+      font-size: 42px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--gray-900);
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.5px;
+    }
+
+    .hero h1 span { color: var(--purple-600); }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--gray-600);
+      max-width: 540px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--purple-600);
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--purple-800); text-decoration: none; }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--gray-800);
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      border: 0.5px solid var(--gray-200);
+      transition: border-color 0.15s;
+    }
+
+    .btn-secondary:hover { border-color: var(--gray-400); text-decoration: none; }
+
+    .hero-price {
+      margin-top: 1.25rem;
+      font-size: 13px;
+      color: var(--gray-400);
+    }
+
+    /* SCREENSHOT PLACEHOLDER */
+    .screenshot-wrap {
+      max-width: 900px;
+      margin: 0 auto 5rem;
+      padding: 0 2rem;
+    }
+
+    .screenshot {
+      width: 100%;
+      border-radius: 12px;
+      border: 0.5px solid var(--gray-100);
+      background: var(--gray-50);
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-400);
+      font-size: 14px;
+      overflow: hidden;
+    }
+
+    .screenshot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    /* FEATURES */
+    .features {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem 5rem;
+    }
+
+    .section-label {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--purple-600);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--gray-900);
+      margin-bottom: 3rem;
+      letter-spacing: -0.3px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: #fff;
+      border: 0.5px solid var(--gray-100);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--purple-50);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--gray-900);
+      margin-bottom: 0.4rem;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+
+    /* VS SECTION */
+    .vs-section {
+      background: var(--gray-50);
+      padding: 5rem 2rem;
+    }
+
+    .vs-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .vs-card {
+      background: #fff;
+      border: 0.5px solid var(--gray-100);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .vs-card.highlight {
+      border: 1.5px solid var(--purple-400);
+    }
+
+    .vs-card-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+    }
+
+    .vs-card.highlight .vs-card-label { color: var(--purple-600); }
+
+    .vs-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 0.75rem;
+      font-size: 14px;
+      color: var(--gray-700);
+    }
+
+    .vs-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vs-dot.good { background: var(--teal-50); }
+    .vs-dot.bad { background: #FCEBEB; }
+
+    /* PRICING */
+    .pricing {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+      text-align: center;
+    }
+
+    .price-card {
+      background: #fff;
+      border: 0.5px solid var(--gray-100);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      margin-top: 2rem;
+    }
+
+    .price-amount {
+      font-size: 48px;
+      font-weight: 500;
+      color: var(--gray-900);
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    .price-amount span {
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--gray-400);
+      vertical-align: super;
+      font-size: 20px;
+    }
+
+    .price-desc {
+      font-size: 14px;
+      color: var(--gray-400);
+      margin-bottom: 2rem;
+    }
+
+    .price-features {
+      text-align: left;
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .price-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--gray-700);
+      padding: 6px 0;
+      border-bottom: 0.5px solid var(--gray-50);
+    }
+
+    .price-features li:last-child { border-bottom: none; }
+
+    .check {
+      width: 18px;
+      height: 18px;
+      background: var(--teal-50);
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .price-note {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-top: 1rem;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 0.5px solid var(--gray-100);
+      padding: 2rem;
+      text-align: center;
+      font-size: 13px;
+      color: var(--gray-400);
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 30px; }
+      .vs-grid { grid-template-columns: 1fr; }
+      nav { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">
+      <div class="nav-logo-mark">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="12" height="12" rx="1.5" stroke="#fff" stroke-width="1.5" fill="none"/>
+          <rect x="5" y="5" width="6" height="6" rx="1" fill="#fff" opacity="0.7"/>
+        </svg>
+      </div>
+      LocalLabel
+    </div>
+    <a href="#pricing" class="nav-cta">Get LocalLabel</a>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-badge">Local-first — your data stays on your machine</div>
+    <h1>CV annotation without the <span>cloud tax</span></h1>
+    <p>A fast, local annotation tool for computer vision datasets. Bring your own models, work with your own data, pay once.</p>
+    <div class="hero-actions">
+      <a href="#pricing" class="btn-primary">Buy LocalLabel — $49</a>
+      <a href="#features" class="btn-secondary">See features</a>
+    </div>
+    <p class="hero-price">One-time purchase &nbsp;·&nbsp; Mac &amp; Windows &nbsp;·&nbsp; No subscription</p>
+  </section>
+
+  <div class="screenshot-wrap">
+    <div class="screenshot">
+      <!-- Replace with: <img src="screenshot.png" alt="LocalLabel annotation interface" /> -->
+      <span>Add a screenshot here</span>
+    </div>
+  </div>
+
+  <section class="features" id="features">
+    <p class="section-label">Features</p>
+    <h2 class="section-title">Everything you need, nothing you don't</h2>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="2" width="14" height="14" rx="2" stroke="#534AB7" stroke-width="1.5" fill="none"/>
+            <path d="M5 9h8M9 5v8" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Bounding box annotation</h3>
+        <p>Fast keyboard-driven annotation with Konva-powered canvas. Boxes stay bound to image edges, hotkeys for every action.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="6" stroke="#534AB7" stroke-width="1.5" fill="none"/>
+            <path d="M9 6v3l2 2" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Auto-annotation</h3>
+        <p>Point at any local model file and run auto-annotation on your images. No cloud, no token costs, no restrictions on which models you use.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="5" width="14" height="10" rx="2" stroke="#534AB7" stroke-width="1.5" fill="none"/>
+            <path d="M6 5V4a3 3 0 016 0v1" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Video frame extraction</h3>
+        <p>Upload local videos or paste a YouTube URL. Set your frame interval and LocalLabel extracts and resizes everything automatically.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M3 13l4-4 3 3 5-6" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </div>
+        <h3>Smart filtering and sorting</h3>
+        <p>Filter by split, class, or unannotated images. Sort by annotation count or recently modified to find the images that need attention.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M9 3v9M5 8l4 4 4-4" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 14h12" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Export to any format</h3>
+        <p>Export your dataset as YOLO, COCO JSON, or Pascal VOC with one click. Clean zip ready for training anywhere.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="3" y="3" width="5" height="5" rx="1" stroke="#534AB7" stroke-width="1.5" fill="none"/>
+            <rect x="10" y="3" width="5" height="5" rx="1" stroke="#534AB7" stroke-width="1.5" fill="none"/>
+            <rect x="3" y="10" width="5" height="5" rx="1" stroke="#534AB7" stroke-width="1.5" fill="none"/>
+            <rect x="10" y="10" width="5" height="5" rx="1" stroke="#534AB7" stroke-width="1.5" fill="none"/>
+          </svg>
+        </div>
+        <h3>Multi-project management</h3>
+        <p>Manage multiple datasets from one app. Each project has its own folder, classes, and splits — completely isolated.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="vs-section">
+    <div class="vs-inner">
+      <p class="section-label" style="text-align:center;">Why LocalLabel</p>
+      <h2 class="section-title" style="text-align:center;">Built by someone who got burned by the alternatives</h2>
+      <div class="vs-grid">
+        <div class="vs-card">
+          <div class="vs-card-label">Cloud tools (Roboflow etc.)</div>
+          <div class="vs-row">
+            <div class="vs-dot bad">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M2 2l4 4M6 2L2 6" stroke="#A32D2D" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            Pay per annotation, per image, per export
+          </div>
+          <div class="vs-row">
+            <div class="vs-dot bad">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M2 2l4 4M6 2L2 6" stroke="#A32D2D" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            Your data lives on someone else's servers
+          </div>
+          <div class="vs-row">
+            <div class="vs-dot bad">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M2 2l4 4M6 2L2 6" stroke="#A32D2D" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            Locked into their model selection
+          </div>
+          <div class="vs-row">
+            <div class="vs-dot bad">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M2 2l4 4M6 2L2 6" stroke="#A32D2D" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            Costs explode as datasets grow
+          </div>
+        </div>
+        <div class="vs-card highlight">
+          <div class="vs-card-label">LocalLabel</div>
+          <div class="vs-row">
+            <div class="vs-dot good">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M1.5 4l2 2 3-3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            One-time payment, unlimited images
+          </div>
+          <div class="vs-row">
+            <div class="vs-dot good">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M1.5 4l2 2 3-3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            All data stays on your machine
+          </div>
+          <div class="vs-row">
+            <div class="vs-dot good">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M1.5 4l2 2 3-3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            Use any model you've trained yourself
+          </div>
+          <div class="vs-row">
+            <div class="vs-dot good">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M1.5 4l2 2 3-3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            Same cost whether you have 100 or 100k images
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <p class="section-label">Pricing</p>
+    <h2 class="section-title">Simple, honest pricing</h2>
+    <div class="price-card">
+      <div class="price-amount"><span>$</span>49</div>
+      <div class="price-desc">one-time purchase &nbsp;·&nbsp; launch pricing</div>
+      <ul class="price-features">
+        <li>
+          <div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          Unlimited images and projects
+        </li>
+        <li>
+          <div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          YOLO, COCO, and Pascal VOC export
+        </li>
+        <li>
+          <div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          Bring your own models for auto-annotation
+        </li>
+        <li>
+          <div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          Video and YouTube frame extraction
+        </li>
+        <li>
+          <div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          Mac and Windows
+        </li>
+        <li>
+          <div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          Free updates
+        </li>
+      </ul>
+      <a href="#" class="btn-primary" style="display:block; text-align:center;">Buy LocalLabel</a>
+      <p class="price-note">No subscription. No token costs. No data leaves your machine.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>LocalLabel &nbsp;·&nbsp; Built for people who take their data seriously</p>
+  </footer>
+
+</body>
+</html>
